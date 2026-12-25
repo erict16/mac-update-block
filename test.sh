@@ -19,22 +19,19 @@ reject() {
     (main "$@") 2>/dev/null || rc=$?
     [ "$rc" = 1 ]
 }
-os=26.0
-stored=$legacy
-main status
-reject block
-main restore
-[ "$stored" = absent ]
-main restore
-os=10.15.7
-stored=other
-reject block
-reject restore
-stored=absent
-main block
-[ "$stored" = "$legacy" ]
-main block
-main restore
-[ "$stored" = absent ]
+for os in 10.15.7 11.0 26.6.2; do
+    stored=absent
+    main status
+    stored=other
+    reject block
+    reject restore
+    stored=absent
+    main block
+    [ "$stored" = "$legacy" ]
+    main block
+    main restore
+    [ "$stored" = absent ]
+    main restore
+done
 reject unknown
 echo 'Tests passed'

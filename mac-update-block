@@ -20,7 +20,7 @@ main() {
     case ${1:-status} in
         help|-h|--help)
             echo "Usage: mac-update-block [status|settings|block|restore]"
-            echo "block writes a legacy CatalogURL on Catalina only. restore removes that exact value."
+            echo "block writes a legacy CatalogURL. restore removes that exact value."
             return ;;
         settings) open 'x-apple.systempreferences:com.apple.preferences.softwareupdate'; return ;;
         status|block|restore) ;;
@@ -34,8 +34,6 @@ main() {
             echo "This preference cannot confirm whether updates are blocked."
             ;;
         block)
-            [[ "$version" == 10.15 || "$version" == 10.15.* ]] ||
-                die "Legacy blocking is Catalina-only. Use settings to review automatic updates."
             case $state in
                 custom) die "Refusing to overwrite a custom catalog." ;;
                 legacy) echo "Legacy value already present."; return ;;

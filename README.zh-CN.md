@@ -4,7 +4,7 @@
 
 检查旧版屏蔽工具是否留下了更新源配置，并按需移除已知的占位地址。
 
-**macOS 11 及以上版本（包括 Tahoe）无法用本工具屏蔽更新。** Apple [从 macOS 11 起弃用了更新源设置](https://developer.apple.com/documentation/devicemanagement/deviceinformationresponse/queryresponses-data.dictionary/osupdatesettings-data.dictionary)。即使系统仍保存着旧地址，更新服务也可能忽略它。
+**屏蔽命令不限制 macOS 版本。** Apple [从 macOS 11 起弃用了更新源设置](https://developer.apple.com/documentation/devicemanagement/deviceinformationresponse/queryresponses-data.dictionary/osupdatesettings-data.dictionary)。写入成功并不能保证更新服务会使用该设置。
 
 ## 快速检查
 
@@ -26,7 +26,7 @@ cd mac-update-block
 
 - `./mac-update-block settings` 打开软件更新页面。新版 macOS 用户可在「系统设置 → 通用 → 软件更新 → 自动更新」中调整自动下载和安装选项。[Apple 使用指南](https://support.apple.com/zh-cn/guide/mac-help/mchla7037245/26/mac/26)
 - `./mac-update-block restore` 仅删除完全匹配的旧占位地址，包括其他工具写入的相同地址。不会重置自动更新、已忽略版本或程序坞角标。
-- `./mac-update-block block` 仅限 macOS 10.15 Catalina 实验使用。仅在键值不存在时写入占位地址，可能导致错过安全更新。请先阅读源码，使用 `restore` 撤销。
+- `./mac-update-block block` 为实验性功能。仅在键值不存在时写入占位地址，可能导致错过安全更新。请先阅读源码，使用 `restore` 撤销。
 
 以普通用户身份运行，只有修改配置时才会调用 sudo。写入或删除后会重新读取配置进行核对。直接删除仓库不会撤销配置。
 
@@ -38,6 +38,6 @@ macOS Assistant 1.3.3 等旧工具把系统级 `com.apple.SoftwareUpdate` 的 `C
 
 ## 测试范围
 
-运行 `bash test.sh` 可模拟系统版本限制、自定义地址保护、重复写入和恢复。实机仅在 macOS 26.6.2 验证了只读检测。Catalina 的实际屏蔽效果和设置页快捷入口尚未实机验证。
+运行 `bash test.sh` 可模拟 macOS 10.15、11 和 26 上的屏蔽与恢复，覆盖重复操作和自定义地址保护。实机仅在 macOS 26.6.2 验证了只读检测。
 
 [MIT 许可证](LICENSE)
