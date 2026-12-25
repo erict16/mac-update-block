@@ -1,0 +1,60 @@
+#!/bin/bash
+set -eu
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+domain=/Library/Preferences/com.apple.SoftwareUpdate
+legacy=http://su.example.com:8088/index.sucatalog
+die() { echo "$*" >&2; exit 1; }
+
+read_state() {
+    if value=$(LC_ALL=C defaults read "$domain" CatalogURL 2>&1); then
+        if [ "$value" = "$legacy" ]; then state=legacy; else state=custom; fi
+    elif [[ "$value" == *"does not exist"* ]]; then
+        state=absent
+    else
+        die "Cannot read the update catalog preference."
+    fi
+}
+
+main() {
+    [ "$#" -le 1 ] || die "Expected one command. See --help."
+    case ${1:-status} in
+        help|-h|--help)
+            echo "Usage: mac-update-block [status|settings|block|restore]"
+            echo "block writes a legacy CatalogURL on Catalina only. restore removes that exact value."
+            return ;;
+        settings) open 'x-apple.systempreferences:com.apple.preferences.softwareupdate'; return ;;
+        status|block|restore) ;;
+        *) die "Unknown command. See --help." ;;
+    esac
+    version=$(sw_vers -productVersion)
+    read_state
+    case ${1:-status} in
+        status)
+            echo "macOS $version | CatalogURL: $state"
+            echo "This preference cannot confirm whether updates are blocked."
+            ;;
+        block)
+            [[ "$version" == 10.15 || "$version" == 10.15.* ]] ||
+                die "Legacy blocking is Catalina-only. Use settings to review automatic updates."
+            case $state in
+                custom) die "Refusing to overwrite a custom catalog." ;;
+                legacy) echo "Legacy value already present."; return ;;
+            esac
+            sudo defaults write "$domain" CatalogURL -string "$legacy"
+            read_state
+            [ "$state" = legacy ] || die "Write verification failed."
+            echo "Legacy value written. Update behavior is unverified."
+            ;;
+        restore)
+            case $state in
+                custom) die "Refusing to remove a custom catalog." ;;
+                absent) echo "No legacy value to remove."; return ;;
+            esac
+            sudo defaults delete "$domain" CatalogURL
+            read_state
+            [ "$state" = absent ] || die "Removal verification failed."
+            echo "Removed the legacy CatalogURL."
+            ;;
+    esac
+}
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then main "$@"; fi
